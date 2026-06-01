@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Anti-Clog Detector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 16px; }
+    .ok { color: green; }
+    .bad { color: red; }
+    .box { border: 1px solid #ddd; padding: 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>Anti-Clog Detector</h2>
+  <div class="box">
+    <p>State: <b id="state">—</b></p>
+    <p>Filament: <b id="filament">—</b></p>
+    <p>Pulses: <b id="pulses">—</b></p>
+  </div>
+
+<script>
+async function poll(){
+  const r = await fetch('/status');
+  const j = await r.json();
+  document.getElementById('state').textContent = j.state;
+  document.getElementById('filament').textContent = j.filament ? 'YES' : 'NO';
+  document.getElementById('pulses').textContent = j.pulses;
+  document.getElementById('state').className =
+    (j.state === 'MOVING_OK') ? 'ok' : (j.state.includes('CLOG') ? 'bad' : '');
+}
+setInterval(poll, 1000);
+poll();
+</script>
+</body>
+</html>
