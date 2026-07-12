@@ -107,3 +107,62 @@ jobs:
           chmod +x test-backend.sh
           pnpm test
         timeout-minutes: 10
+
+  integration-tests:
+    name: Frontend Integration Tests
+    runs-on: ubuntu-latest
+    needs: backend-tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: '8'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Start backend mock
+        run: |
+          pnpm --filter @manta/backend dev > backend.log 2>&1 &
+          echo $! > backend.pid
+
+      - name: Wait for backend
+        run: |
+          for i in $(seq 1 30); do
+            if curl -sSf http://localhost:3001/api/status >/dev/null 2>&1; then
+              echo "Backend ready"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Build frontend
+        run: pnpm --filter @manta/frontend build
+
+      - name: Start frontend preview
+        run: |
+          pnpm --filter @manta/frontend preview -- --port 3000 > preview.log 2>&1 &
+          echo $! > preview.pid
+
+      - name: Install Playwright browsers
+        run: pnpm --filter @manta/frontend exec playwright install --with-deps
+
+      - name: Run Playwright integration tests
+        run: pnpm --filter @manta/frontend exec playwright test --config web/frontend/playwright.config.ts --reporter=list
+        timeout-minutes: 15
+
+      - name: Cleanup
+        if: always()
+        run: |
+          kill $(cat preview.pid) || true
+          kill $(cat backend.pid) || true
+          cat preview.log || true
+          cat backend.log || true
