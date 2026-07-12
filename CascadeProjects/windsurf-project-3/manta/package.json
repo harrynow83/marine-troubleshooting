@@ -1,0 +1,24 @@
+{
+  "name": "manta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MANTA - Marine Automation Network Technology Architecture",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "dev:web": "node ./scripts/dev-web.mjs",
+    "dev:backend": "pnpm --filter @manta/backend dev",
+    "dev:frontend": "pnpm --filter @manta/frontend dev --host 0.0.0.0",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "turbo": "^1.11.0"
+  },
+  "packageManager": "pnpm@8.15.0",
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}
